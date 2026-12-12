@@ -1,7 +1,7 @@
 // ============================================================================
 // PUBLIC REPRODUCIBILITY VERSION
-// Manuscript: Scale-dependent robustness of RUSLE erosion-hazard prioritisation
-//             to NDVI-C parameterisation in Minsk Region, Belarus
+// Supplementary Material S1. Minsk Region RUSLE comparison, 2024.
+// Read README.md before running the exports.
 //
 // IMPORTANT:
 // - Replace placeholder Earth Engine asset IDs before running.
@@ -40,23 +40,23 @@
 
 // Administrative districts.
 var districts = ee.FeatureCollection(
-  'projects/YOUR_EE_PROJECT/assets/MINSK_DISTRICTS'
+  'projects/YOUR_EE_PROJECT/assets/minsk_region_districts'
 );
 
 // District-name field.
 // Change only if the final district layer uses another field.
 var DISTRICT_NAME_FIELD = 'F09';
 
-// Final RUSLE products.
+// Final corrected SI-unit RUSLE products (KOD3=texture, KOD2=parent material, K in SI).
 var rusleVDK0 = ee.Image(
-  'projects/YOUR_EE_PROJECT/assets/RUSLE_VDK_SI_SI_2024'
+  'projects/YOUR_EE_PROJECT/assets/RUSLE_VDK_SI_2024'
 )
   .select(0)
   .toFloat()
   .rename('A_VDK');
 
 var rusleLinear0 = ee.Image(
-  'projects/YOUR_EE_PROJECT/assets/RUSLE_LINEAR_SI_SI_2024'
+  'projects/YOUR_EE_PROJECT/assets/RUSLE_LINEAR_SI_2024'
 )
   .select(0)
   .toFloat()
@@ -66,9 +66,8 @@ var rusleLinear0 = ee.Image(
 var ANALYSIS_CRS = 'EPSG:32635';
 var ANALYSIS_SCALE = 30;
 
-// Ratio is unstable when the denominator is close to zero.
-// This value can be changed, but it must be reported in the manuscript.
-var MIN_VDK_FOR_RATIO = 0.1;
+// Ratio is unstable when the denominator is close to zero (SI scale).
+var MIN_VDK_FOR_RATIO = 0.01;
 
 // Output asset.
 var OUTPUT_COMPARISON_ASSET =
@@ -2752,13 +2751,14 @@ Export.table.toDrive({
 // 19.10.1 FIXED THRESHOLDS
 // ============================================================================
 
-var EXP1B_VDK_P80 = 13.39958024;
-var EXP1B_VDK_P90 = 30.13698445;
-var EXP1B_VDK_P95 = 54.92359721;
+// Dynamically linked to Section 19A log-space percentiles of the new SI rasters
+var EXP1B_VDK_P80 = auditVDKP80;
+var EXP1B_VDK_P90 = auditVDKP90;
+var EXP1B_VDK_P95 = auditVDKP95;
 
-var EXP1B_LINEAR_P80 = 33.27425248;
-var EXP1B_LINEAR_P90 = 58.05030540;
-var EXP1B_LINEAR_P95 = 91.12832498;
+var EXP1B_LINEAR_P80 = auditLinearP80;
+var EXP1B_LINEAR_P90 = auditLinearP90;
+var EXP1B_LINEAR_P95 = auditLinearP95;
 
 
 // ============================================================================
@@ -3133,29 +3133,24 @@ function expMaskedAreaHa(maskImage, geometry) {
 // Existing land-cover raster.
 // If your final asset name is different, change ONLY this line.
 
-// Set EXP2_LANDCOVER_IS_VECTOR = true when using a Belarusian land-cover
-// FeatureCollection with numeric field 'LANDTYPE' (e.g., 101=arable, 103=meadow,
-// 201=forest, 702=mining/bare); set false if using a pre-rasterised Image.
-var EXP2_LANDCOVER_IS_VECTOR = true;
-var EXP2_LANDCOVER_CODE_FIELD = 'LANDTYPE';
+// Land-cover shapefile (FeatureCollection) converted on the fly to raster.
+// Check Console line 'Land_cover_categories fields:' and set LAND_TYPE_FIELD
+// to the exact integer field holding 101, 103, 201, ..., 705.
 var EXP2_LANDCOVER_ASSET =
-  'projects/YOUR_EE_PROJECT/assets/LANDCOVER_CATEGORIES';
+  'projects/YOUR_EE_PROJECT/assets/Land_cover_categories';
+var LAND_TYPE_FIELD = 'LANDTYPE'; // Use the numeric land-type field in the source layer.
 
-var exp2Landcover = EXP2_LANDCOVER_IS_VECTOR
-  ? ee.FeatureCollection(EXP2_LANDCOVER_ASSET)
-      .filter(ee.Filter.notNull([EXP2_LANDCOVER_CODE_FIELD]))
-      .reduceToImage({
-        properties: [EXP2_LANDCOVER_CODE_FIELD],
-        reducer: ee.Reducer.first()
-      })
-      .rename('landcover_code')
-      .toInt16()
-      .clip(region)
-  : ee.Image(EXP2_LANDCOVER_ASSET)
-      .select(0)
-      .rename('landcover_code')
-      .toInt16()
-      .clip(region);
+var exp2LandcoverFC = ee.FeatureCollection(EXP2_LANDCOVER_ASSET);
+print('Land_cover_categories fields:', exp2LandcoverFC.first().propertyNames());
+
+var exp2Landcover = exp2LandcoverFC
+  .reduceToImage({
+    properties: [LAND_TYPE_FIELD],
+    reducer: ee.Reducer.first()
+  })
+  .rename('landcover_code')
+  .toInt16()
+  .clip(region);
 
 
 // ============================================================================
@@ -3447,7 +3442,7 @@ var expS2NDVI2024 =
 var expAnnualMedianNDVI =
   expS2NDVI2024
     .median()
-    .rename('NDVI_2024')
+    .rename('NDVI_SI_2024')
     .clip(region);
 
 
@@ -3591,16 +3586,6 @@ var exp2ExcludedContinuousStats =
 // Used as a descriptive effect-size diagnostic only.
 // ============================================================================
 
-function exp2GetStat(dict, bandName, statName) {
-  dict = ee.Dictionary(dict);
-  var prefixed = bandName + '_' + statName;
-  return ee.Algorithms.If(
-    dict.contains(prefixed),
-    dict.get(prefixed),
-    dict.get(statName, null)
-  );
-}
-
 function exp2SMD(
   validDictionary,
   excludedDictionary,
@@ -3617,10 +3602,37 @@ function exp2SMD(
       excludedDictionary
     );
 
-  var validMean = ee.Number(exp2GetStat(validDictionary, bandName, 'mean'));
-  var excludedMean = ee.Number(exp2GetStat(excludedDictionary, bandName, 'mean'));
-  var validSD = ee.Number(exp2GetStat(validDictionary, bandName, 'stdDev'));
-  var excludedSD = ee.Number(exp2GetStat(excludedDictionary, bandName, 'stdDev'));
+
+  var validMean =
+    ee.Number(
+      validDictionary.get(
+        bandName + '_mean'
+      )
+    );
+
+
+  var excludedMean =
+    ee.Number(
+      excludedDictionary.get(
+        bandName + '_mean'
+      )
+    );
+
+
+  var validSD =
+    ee.Number(
+      validDictionary.get(
+        bandName + '_stdDev'
+      )
+    );
+
+
+  var excludedSD =
+    ee.Number(
+      excludedDictionary.get(
+        bandName + '_stdDev'
+      )
+    );
 
 
   var pooledSD =
@@ -3652,7 +3664,7 @@ var exp2NDVISMD =
     exp2ValidContinuousStats,
     exp2ExcludedContinuousStats,
 
-    'NDVI_2024'
+    'NDVI_SI_2024'
   );
 
 
@@ -5251,3 +5263,140 @@ print(
     NoData: FIG3_NODATA
   })
 );
+
+
+// ============================================================================
+// 24. REVISION ADD-ON: M4 LAND-COVER STRATIFIED DISAGREEMENT & M5 MEDIAN RANK
+// ============================================================================
+
+// --- M4: Stratified by native landcover_code within the common valid domain ---
+var m4LogAbsDelta = absDelta.max(0).add(1).log().rename('log_abs_delta');
+var m4ClassChanged = classVDK.neq(classLinear);
+
+var m4MedianGroups = ee.List(
+  ee.Dictionary(
+    m4LogAbsDelta.addBands(exp2Landcover)
+      .updateMask(exp2ValidMask)
+      .reduceRegion({
+        reducer: ee.Reducer.median(
+          EXP1_MAX_BUCKETS, EXP1_MIN_BUCKET_WIDTH, EXP1_MAX_RAW
+        ).group({groupField: 1, groupName: 'landcover_code'}),
+        geometry: region,
+        scale: ANALYSIS_SCALE,
+        crs: ANALYSIS_CRS,
+        maxPixels: 1e13,
+        tileScale: 16
+      })
+  ).get('groups')
+);
+
+var m4MedianDict = ee.Dictionary.fromLists(
+  m4MedianGroups.map(function(item) {
+    return ee.Number(ee.Dictionary(item).get('landcover_code')).format('%.0f');
+  }),
+  m4MedianGroups.map(function(item) {
+    return ee.Number(ee.Dictionary(item).get('median')).exp().subtract(1);
+  })
+);
+
+var m4ChangedGroups = ee.List(
+  ee.Dictionary(
+    expPixelAreaHa.updateMask(m4ClassChanged)
+      .addBands(exp2Landcover)
+      .updateMask(exp2ValidMask)
+      .reduceRegion({
+        reducer: ee.Reducer.sum()
+          .group({groupField: 1, groupName: 'landcover_code'}),
+        geometry: region,
+        scale: ANALYSIS_SCALE,
+        crs: ANALYSIS_CRS,
+        maxPixels: 1e13,
+        tileScale: 16
+      })
+  ).get('groups')
+);
+
+var m4ChangedDict = exp2GroupsToAreaDictionary(m4ChangedGroups);
+
+var m4StratifiedTable = ee.FeatureCollection(
+  exp2ValidLCDictionary.keys().sort().map(function(code) {
+    code = ee.String(code);
+    var classValidHa = exp2DictValueOrZero(exp2ValidLCDictionary, code);
+    var classChangedHa = exp2DictValueOrZero(m4ChangedDict, code);
+    var medianAbsDelta = exp2DictValueOrZero(m4MedianDict, code);
+
+    return ee.Feature(null, {
+      Landcover_code: code,
+      Valid_area_ha: classValidHa,
+      Valid_pct_of_domain: safePercent(classValidHa, exp2ValidLCTotalHa),
+      Median_abs_delta_t_ha_yr: medianAbsDelta,
+      Class_changed_area_ha: classChangedHa,
+      Class_changed_pct_of_class: safePercent(classChangedHa, classValidHa)
+    });
+  })
+);
+
+Export.table.toDrive({
+  collection: m4StratifiedTable,
+  description: 'M4_Additional_Landcover_Change_Diagnostics_SI_2024',
+  fileFormat: 'CSV'
+});
+
+// --- M5: District-level median A + T5 / T10 backup threshold rankings ---
+var m5LogStack = rusleVDK.max(0).add(1).log().rename('LOG_VDK')
+  .addBands(rusleLinear.max(0).add(1).log().rename('LOG_LINEAR'));
+
+var m5DistrictMedians = districts.map(function(f) {
+  var med = m5LogStack.reduceRegion({
+    reducer: ee.Reducer.median(
+      EXP1_MAX_BUCKETS, EXP1_MIN_BUCKET_WIDTH, EXP1_MAX_RAW
+    ),
+    geometry: f.geometry(),
+    scale: ANALYSIS_SCALE,
+    crs: ANALYSIS_CRS,
+    maxPixels: 1e13,
+    tileScale: 16
+  });
+  return f.set({
+    unit_name: f.get(DISTRICT_NAME_FIELD),
+    A_VDK_median: ee.Number(med.get('LOG_VDK')).exp().subtract(1),
+    A_LINEAR_median: ee.Number(med.get('LOG_LINEAR')).exp().subtract(1)
+  });
+});
+
+var medianRankResult = buildRankComparison(
+  m5DistrictMedians,
+  'A_VDK_median',
+  'A_LINEAR_median',
+  'District median RUSLE'
+);
+
+var t5RankResult = buildRankComparison(
+  districtComparison,
+  'T5_VDK_pct_valid',
+  'T5_LINEAR_pct_valid',
+  'Area percentage A >= 5'
+);
+
+var t10RankResult = buildRankComparison(
+  districtComparison,
+  'T10_VDK_pct_valid',
+  'T10_LINEAR_pct_valid',
+  'Area percentage A >= 10'
+);
+
+Export.table.toDrive({
+  collection: ee.FeatureCollection([
+    medianRankResult.summary,
+    t5RankResult.summary,
+    t10RankResult.summary
+  ]),
+  description: 'EXP3_RUSLE_District_Extra_Ranking_Summaries_SI_2024',
+  fileFormat: 'CSV'
+});
+
+Export.table.toDrive({
+  collection: medianRankResult.table,
+  description: 'EXP3_RUSLE_District_Median_Ranking_Table_SI_2024',
+  fileFormat: 'CSV'
+});

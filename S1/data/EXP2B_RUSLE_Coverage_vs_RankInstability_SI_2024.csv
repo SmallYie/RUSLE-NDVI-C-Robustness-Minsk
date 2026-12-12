@@ -1,0 +1,4 @@
+system:index,Absolute_Spearman_rho,Coverage_variable,Experiment,Instability_variable,Number_of_districts,Rank_basis,Spearman_rho,.geo
+0,0.33137801292543667,Valid_model_coverage_pct,Coverage versus scenario rank instability,Absolute_rank_change,22,District mean A,-0.33137801292543667,"{""type"":""MultiPoint"",""coordinates"":[]}"
+1,0.15082016894709355,Valid_model_coverage_pct,Coverage versus scenario rank instability,Absolute_rank_change,22,Area percentage A >= 20,-0.15082016894709355,"{""type"":""MultiPoint"",""coordinates"":[]}"
+2,0.08998840145907402,Valid_model_coverage_pct,Coverage versus scenario rank instability,Absolute_rank_change,22,Area percentage A >= 50,0.08998840145907402,"{""type"":""MultiPoint"",""coordinates"":[]}"

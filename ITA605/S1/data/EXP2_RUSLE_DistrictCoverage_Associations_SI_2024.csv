@@ -1,0 +1,7 @@
+system:index,Absolute_Spearman_rho,Coverage_variable,Experiment,Metric,Metric_field,Number_of_districts,Scenario,Spearman_rho,.geo
+0,0.5527950310559009,Valid_model_coverage_pct,District coverage association,District mean A,A_VDK_mean,22,VDK,0.5527950310559009,"{""type"":""MultiPoint"",""coordinates"":[]}"
+1,0.5719932241671374,Valid_model_coverage_pct,District coverage association,District mean A,A_LINEAR_mean,22,Linear,0.5719932241671374,"{""type"":""MultiPoint"",""coordinates"":[]}"
+2,0.5256916996047433,Valid_model_coverage_pct,District coverage association,Area percentage A >= 20,T20_VDK_pct_valid,22,VDK,0.5256916996047433,"{""type"":""MultiPoint"",""coordinates"":[]}"
+3,0.4816487859966121,Valid_model_coverage_pct,District coverage association,Area percentage A >= 20,T20_LINEAR_pct_valid,22,Linear,0.4816487859966121,"{""type"":""MultiPoint"",""coordinates"":[]}"
+4,0.4330886504799546,Valid_model_coverage_pct,District coverage association,Area percentage A >= 50,T50_VDK_pct_valid,22,VDK,0.4330886504799546,"{""type"":""MultiPoint"",""coordinates"":[]}"
+5,0.44212309429700736,Valid_model_coverage_pct,District coverage association,Area percentage A >= 50,T50_LINEAR_pct_valid,22,Linear,0.44212309429700736,"{""type"":""MultiPoint"",""coordinates"":[]}"

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite the associated article and identify this version of Supplementary Material S1 when using the data."
+type: dataset
+title: "Supplementary Material S1 for Scale-dependent Propagation of NDVI-C Parameterization Uncertainty in Regional RUSLE Soil-erosion Modeling: Evidence from the Minsk Region, Belarus"
+authors:
+  - family-names: Zhao
+    given-names: Bochao
+    affiliation: "Belarusian State University, Minsk, Belarus"
+    orcid: "https://orcid.org/0000-0002-8968-6496"
+version: "ITA605-S1"
+date-released: "2026-12-12"
+repository-code: "https://github.com/SmallYie/RUSLE-NDVI-C-Robustness-Minsk"
+url: "https://github.com/SmallYie/RUSLE-NDVI-C-Robustness-Minsk/tree/45c51b25e1e70b7b1f59089e0b673b1f9f382213/S1"
+commit: "45c51b25e1e70b7b1f59089e0b673b1f9f382213"
+keywords:
+  - RUSLE
+  - soil erosion
+  - Sentinel-2
+  - NDVI
+  - Minsk Region
+  - Belarus

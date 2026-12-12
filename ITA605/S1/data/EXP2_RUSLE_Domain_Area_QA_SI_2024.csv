@@ -1,0 +1,2 @@
+system:index,EXP2_valid_minus_main_valid_ha,EXP2_valid_raster_area_ha,Exact_excluded_area_ha,Exact_excluded_pct_region_geometry,Main_analysis_valid_area_ha,Raster_excluded_area_QA_ha,Raster_minus_geometry_ha,Raster_valid_plus_excluded_ha,Region_geometry_area_ha,Valid_pct_region_geometry,.geo
+0,-0.0011357751209288836,1475320.9773150468,2523539.1892028395,63.10646242685527,1475320.978450822,2539303.5985499118,15764.408211297356,4014624.5758649586,3998860.167653661,36.89353757314473,"{""type"":""MultiPoint"",""coordinates"":[]}"

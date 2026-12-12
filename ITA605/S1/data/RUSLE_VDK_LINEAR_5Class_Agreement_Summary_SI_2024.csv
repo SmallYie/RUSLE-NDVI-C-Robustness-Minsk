@@ -1,0 +1,2 @@
+system:index,Cohens_kappa,Expected_exact_agreement,Expected_quadratic_agreement,Mean_absolute_class_difference,Number_of_classes,Observed_quadratic_agreement,Overall_exact_agreement,Overall_exact_agreement_pct,Quadratic_weighted_kappa,Spatial_unit,Valid_area_km2,.geo
+0,0.44550597666463154,0.7763330725791546,0.9599392179098662,0.15464308355800394,5,0.9858393407261107,0.8759780255273556,87.59780255273556,0.6465206484978526,Minsk Region,14753.209773152103,"{""type"":""MultiPoint"",""coordinates"":[]}"

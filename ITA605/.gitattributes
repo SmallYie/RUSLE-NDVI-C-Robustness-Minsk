@@ -1,0 +1,4 @@
+# Preserve exported bytes, including CSV and TSV line endings.
+S1/** -text
+figures/*.png binary
+*.zip binary

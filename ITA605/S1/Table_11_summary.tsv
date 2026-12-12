@@ -1,0 +1,7 @@
+﻿Criterion	Role	Spearman_rho	LOO_min_rho	LOO_max_rho	Mean_absolute_rank_change	Max_absolute_rank_change	Stable_top6_count	Coverage_vs_absolute_rank_change_rho
+Mean	Primary	0.766	0.735	0.830	3.45	10	4	-0.331
+T20	Primary	0.938	0.929	0.951	1.73	5	5	-0.151
+T50	Primary	0.948	0.940	0.962	1.64	5	4	0.090
+Median	Supplementary	0.487	0.414	0.581	5.55	13	4	
+T5	Supplementary	0.886	0.870	0.903	2.64	6	4	
+T10	Supplementary	0.920	0.908	0.938	2.00	6	4	
